@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FedEx Logistics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-purple { background: linear-gradient(135deg, #4D148C 0%, #6B21A8 100%); }
+        .gradient-orange { background: linear-gradient(135deg, #FF6600 0%, #FF8533 100%); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="gradient-purple text-white p-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-box-open text-2xl"></i>
+                <span class="text-2xl font-bold">FedEx Logistics</span>
+            </div>
+            <div class="flex gap-4">
+                <a href="#track" class="hover:text-orange-300">Track</a>
+                <a href="#ship" class="hover:text-orange-300">Ship</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="max-w-4xl mx-auto p-8">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4">Track Your Shipment</h1>
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="trackInput" placeholder="FX-1234-5678-US" class="flex-1 p-3 border-2 rounded-lg font-mono uppercase">
+                <button onclick="track()" class="gradient-purple text-white px-6 py-3 rounded-lg font-bold">Track</button>
+            </div>
+            <div class="text-sm text-gray-500">
+                Try: <button onclick="document.getElementById('trackInput').value='FX-7845-9921-US';track()" class="text-purple-600 underline">FX-7845-9921-US</button>
+            </div>
+        </div>
+
+        <div id="result" class="hidden bg-white rounded-2xl shadow-lg p-6">
+            <div class="gradient-purple text-white p-4 rounded-xl mb-4">
+                <div class="text-2xl font-bold font-mono" id="tnum"></div>
+                <div class="text-purple-200">Status: <span id="tstatus" class="text-white font-bold"></span></div>
+            </div>
+            <div class="space-y-4" id="timeline"></div>
+        </div>
+    </section>
+
+    <script>
+        const db = {
+            'FX-7845-9921-US': {status: 'Out for Delivery', events: [
+                {s: 'Picked Up', l: 'Los Angeles, CA', t: 'Dec 15, 2:30 PM'},
+                {s: 'In Transit', l: 'Memphis, TN', t: 'Dec 16, 5:15 AM'},
+                {s: 'Out for Delivery', l: 'New York, NY', t: 'Current'}
+            ]}
+        };
+        
+        function track() {
+            const num = document.getElementById('trackInput').value.toUpperCase();
+            const data = db[num] || {status: 'In Transit', events: [
+                {s: 'Picked Up', l: 'Origin City', t: 'Today, 9:00 AM'},
+                {s: 'In Transit', l: 'En Route', t: 'Current'}
+            ]};
+            
+            document.getElementById('tnum').textContent = num;
+            document.getElementById('tstatus').textContent = data.status;
+            document.getElementById('timeline').innerHTML = data.events.map(e => `
+                <div class="flex gap-4 border-b pb-2">
+                    <div class="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white flex-shrink-0">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">${e.s}</div>
+                        <div class="text-sm text-gray-600">${e.l} • ${e.t}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('result').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
